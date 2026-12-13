@@ -1,0 +1,24 @@
+# iceblink.lab.toml: Iceblink's config for the local lab (make up). Written by
+# make engine-config from contract.json: change the contract, not this file.
+#
+# Iceblink takes the store's keys only from the AWS chain, never from this file.
+# eval "$(make -s engine-env)" exports the lab's fake keys as AWS_ACCESS_KEY_ID and
+# AWS_SECRET_ACCESS_KEY.
+
+[server]
+pg_listen = "127.0.0.1:5432"
+
+[catalog]
+# Lakekeeper, published on this host (ADR 0005).
+uri = "http://127.0.0.1:8181/catalog"
+warehouse = "lab"
+
+[storage]
+# Iceblink accepts only AWS region names, so not the lab's local-01. RustFS does not
+# check the region requests are signed for.
+region = "us-east-1"
+endpoint = "http://127.0.0.1:9000"
+path_style = true
+# The bucket's warehouse prefix: Iceblink reads nothing outside it.
+allowed_prefixes = ["s3://iceblink-lab/warehouse/"]
+allow_local_files = false

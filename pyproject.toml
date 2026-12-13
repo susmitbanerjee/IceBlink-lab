@@ -9,6 +9,7 @@ requires-python = "==3.14.*"
 dependencies = [
   "boto3>=1.44.13",
   "duckdb>=2.0.1",
+  "jsonschema>=4.26.0",
   "numpy>=2.5.5",
   "psycopg[binary]>=3.3.9",
   "pyarrow>=26.0.1",
@@ -23,6 +24,7 @@ dev = [
   "pytest>=9.2.0",
   "ruff>=0.17.6",
   "types-boto3[s3]>=1.44.13",
+  "types-jsonschema>=4.26.0.20261006",
   "types-requests>=2.33.0.20261030",
 ]
 
@@ -48,6 +50,7 @@ select = ["E", "F", "I", "B", "UP", "S", "SIM", "PT"]
 "tests/**" = ["S101", "S106"]
 # Stack tests run `make` and `docker` from PATH with fixed arguments, by design.
 "tests/test_stack*.py" = ["S603"]
+"tests/test_contract.py" = ["S101", "S106", "S603"]
 "checks/src/checks/compute.py" = ["S608"]
 
 [tool.mypy]

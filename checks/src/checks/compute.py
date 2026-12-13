@@ -257,9 +257,13 @@ def verify(settings: Settings, profile: str) -> int:
             compute_tpch(sf, root / name, root / "queries", "verify")
             problems += diff_dirs(EXPECTED_DIR / name, root / name)
             problems += diff_dirs(TPCH_QUERIES_DIR, root / "queries", pattern="q*.sql")
+    return report(problems, "verify")
+
+
+def report(problems: list[str], what: str) -> int:
     for problem in problems:
         print(f"DIFF  {problem}")
-    print(f"verify: {'no differences' if not problems else f'{len(problems)} differences'}")
+    print(f"{what}: {'no differences' if not problems else f'{len(problems)} differences'}")
     return 1 if problems else 0
 
 
@@ -348,12 +352,17 @@ def main(argv: list[str] | None = None) -> int:
     tpch.add_argument("--out", type=Path, required=True)
     check = sub.add_parser("verify", help="recompute and diff with the committed answers")
     check.add_argument("--profile", required=True)
+    diff = sub.add_parser("diff", help="diff orders answers in --fresh with the committed ones")
+    diff.add_argument("--profile", required=True)
+    diff.add_argument("--fresh", type=Path, required=True)
     args = parser.parse_args(argv)
     command = "python -m checks.compute " + " ".join(argv)
     try:
         if args.command == "tpch":
             compute_tpch(args.sf, args.out, TPCH_QUERIES_DIR, command)
             return 0
+        if args.command == "diff":
+            return report(diff_dirs(EXPECTED_DIR / args.profile, args.fresh), "diff")
         settings = Settings.from_env()
         if args.command == "verify":
             return verify(settings, args.profile)

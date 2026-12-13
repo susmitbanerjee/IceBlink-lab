@@ -2,7 +2,8 @@
 
 ## Prerequisites
 
-- GNU Make 4+, Git, and Bash (Git Bash on Windows).
+- GNU Make 4+, Git, and Bash. On Windows, the supported route is WSL2: run every target from
+  a WSL2 shell, with Docker Desktop's WSL2 integration on.
 - [uv](https://docs.astral.sh/uv/) at the version in `pyproject.toml` (`required-version`).
   uv installs the Python pinned in `.python-version`.
 - Docker with Compose v2. shellcheck, hadolint, terraform, tflint and gitleaks run in
@@ -32,11 +33,14 @@ Make is the only entry point. `make help` lists every target:
 | `append` | `DAYS=n` adds days after the last one; `ROWS=n` adds rows to the last day. One snapshot each |
 | `data-tpch` | TPC-H at `SF=0.01` (default) or `SF=1` into namespace `tpch_sf0_01` / `tpch_sf1` |
 | `golden` | Regenerate `tests/golden/unit.json`; only when ADR 0002's data model changes |
-| `check` | Expected answers for `PROFILE` in `checks/expected/<profile>/`: DuckDB over the Parquet files pyiceberg lists, plus `files.json` and `PROVENANCE.json` |
+| `check` | Expected answers for `PROFILE` in `checks/expected/<profile>/` (or `EXPECTED=<dir>`): DuckDB over the Parquet files pyiceberg lists, plus `files.json` and `PROVENANCE.json` |
 | `check-tpch` | The 22 TPC-H queries and answers for `SF=0.01` or `SF=1` from DuckDB's tpch extension |
 | `verify` | Recompute `PROFILE`'s and the TPC-H answers and fail on any difference |
 | `check-engine` | Run `PROFILE`'s queries through a running Iceblink (`ICEBLINK_DSN`, default `postgresql://127.0.0.1:5432/lake`) |
 | `export` | Copy the TPC-H and orders answers into `ENGINE=../iceblink`'s `tests/expected/` and nothing else |
+| `engine-config` | Write `iceblink.lab.toml` from `contract.json`; check it with `ENGINE`'s release `iceblink config check` when that is built |
+| `engine-env` | Print export lines of the fake lab credentials, for `eval "$(make -s engine-env)"` |
+| `ci-lab` | `up`, `data PROFILE=ci FORCE=1`, `check PROFILE=ci` into `data/` and a diff with the committed answers, `engine-config`; then prints `iceblink-lab ready: contract v1` |
 
 Before you open a pull request, run `make lint test` and paste the output in the description.
 

@@ -1,0 +1,141 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "iceblink-lab contract",
+  "description": "What iceblink-lab provides to Iceblink: endpoints, storage, tables, files, make targets and the test user. CONTRACT.md explains each field.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["version", "endpoints", "storage", "tables", "files", "make_targets", "test_user"],
+  "properties": {
+    "version": { "type": "integer", "const": 1 },
+    "endpoints": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["s3_url", "catalog_url", "warehouse", "postgres"],
+      "properties": {
+        "s3_url": { "$ref": "#/$defs/loopback_url" },
+        "catalog_url": { "$ref": "#/$defs/loopback_url" },
+        "warehouse": { "$ref": "#/$defs/name" },
+        "postgres": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["address", "database"],
+          "properties": {
+            "address": { "type": "string", "pattern": "^127\\.0\\.0\\.1:[0-9]{1,5}$" },
+            "database": { "$ref": "#/$defs/name" }
+          }
+        }
+      }
+    },
+    "storage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["bucket", "key_prefix", "path_style", "credential_env"],
+      "properties": {
+        "bucket": { "type": "string", "pattern": "^[a-z0-9][a-z0-9.-]{1,61}[a-z0-9]$" },
+        "key_prefix": { "type": "string", "pattern": "^[A-Za-z0-9_.-]+(/[A-Za-z0-9_.-]+)*/$" },
+        "path_style": { "type": "boolean" },
+        "credential_env": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["access_key_id", "secret_access_key"],
+          "properties": {
+            "access_key_id": { "$ref": "#/$defs/env_name" },
+            "secret_access_key": { "$ref": "#/$defs/env_name" }
+          }
+        }
+      }
+    },
+    "tables": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": { "$ref": "#/$defs/profile" },
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["written_by", "tables"],
+        "properties": {
+          "written_by": { "type": "string", "pattern": "^make [a-z][a-z-]*( [A-Z_]+=[A-Za-z0-9._-]+)*$" },
+          "tables": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["namespace", "table"],
+              "properties": {
+                "namespace": { "$ref": "#/$defs/name" },
+                "table": { "$ref": "#/$defs/name" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "files": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["engine_config", "queries", "profiles", "tpch"],
+      "properties": {
+        "engine_config": { "$ref": "#/$defs/path" },
+        "queries": { "$ref": "#/$defs/path" },
+        "profiles": {
+          "type": "object",
+          "minProperties": 1,
+          "propertyNames": { "$ref": "#/$defs/profile" },
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["manifest", "expected", "files_json", "provenance"],
+            "properties": {
+              "manifest": { "$ref": "#/$defs/path" },
+              "expected": { "$ref": "#/$defs/path" },
+              "files_json": { "$ref": "#/$defs/path" },
+              "provenance": { "$ref": "#/$defs/path" }
+            }
+          }
+        },
+        "tpch": {
+          "type": "object",
+          "minProperties": 1,
+          "propertyNames": { "title": "sf", "pattern": "^sf[0-9]+(\\.[0-9]+)?$" },
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["expected", "queries"],
+            "properties": {
+              "expected": { "$ref": "#/$defs/path" },
+              "queries": { "$ref": "#/$defs/path" }
+            }
+          }
+        }
+      }
+    },
+    "make_targets": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "type": "string", "pattern": "^[a-z][a-z-]*$" }
+    },
+    "test_user": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "password_env"],
+      "properties": {
+        "name": { "$ref": "#/$defs/name" },
+        "password_env": { "$ref": "#/$defs/env_name" }
+      }
+    }
+  },
+  "$defs": {
+    "loopback_url": { "type": "string", "pattern": "^http://127\\.0\\.0\\.1:[0-9]{1,5}(/[A-Za-z0-9_./-]*)?$" },
+    "name": { "type": "string", "pattern": "^[a-z][a-z0-9_-]*$" },
+    "profile": { "title": "profile", "type": "string", "pattern": "^[a-z][a-z0-9.-]*$" },
+    "env_name": { "type": "string", "pattern": "^[A-Z][A-Z0-9_]*$" },
+    "path": {
+      "description": "Relative to the repository root, with forward slashes, never leaving it.",
+      "type": "string",
+      "pattern": "^(?!/)(?!.*\\\\)(?!.*(^|/)\\.\\.(/|$))[A-Za-z0-9_.-]+(/[A-Za-z0-9_.-]+)*$"
+    }
+  }
+}

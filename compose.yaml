@@ -22,7 +22,7 @@ x-lakekeeper-env: &lakekeeper-env
 services:
   rustfs:
     # rustfs/rustfs:1.0.7
-    image: rustfs/rustfs@sha256:69bd3c4d8d79b74723bfd68c9fbd9085155d4d4b44a5a136d87502f3075cc68c
+    image: rustfs/rustfs@sha256:2b7ab5b97481d4670de29826b09999ec809ad94e1825cec39642023477742620
     <<: *hardening
     environment:
       RUSTFS_ACCESS_KEY: ${ICEBLINK_LAB_S3_ACCESS_KEY:?set it in .env}
@@ -44,7 +44,7 @@ services:
 
   postgres:
     # postgres:18.7-alpine
-    image: postgres@sha256:4ea94de574c17f0372722806c949757050fbb1cd7648410fe45d6bba275cc00e
+    image: postgres@sha256:f8f9045d6c44914ba11f543c384de341695e210d2af440c6b82a409de20a80c6
     <<: *hardening
     environment:
       POSTGRES_USER: lakekeeper
@@ -61,7 +61,7 @@ services:
 
   lakekeeper-migrate:
     # quay.io/lakekeeper/catalog:v0.15.1
-    image: quay.io/lakekeeper/catalog@sha256:22dcb6044c106a962c242b70051bd226bd50c9134c763121d8713c37fe9a70ec
+    image: quay.io/lakekeeper/catalog@sha256:44c71546537d905e6b0a4c4e0b754998e0f8c65b6eab0b7b3c40849082dfb628
     <<: *hardening
     command: [migrate]
     environment: *lakekeeper-env
@@ -72,7 +72,7 @@ services:
 
   lakekeeper:
     # quay.io/lakekeeper/catalog:v0.15.1
-    image: quay.io/lakekeeper/catalog@sha256:22dcb6044c106a962c242b70051bd226bd50c9134c763121d8713c37fe9a70ec
+    image: quay.io/lakekeeper/catalog@sha256:44c71546537d905e6b0a4c4e0b754998e0f8c65b6eab0b7b3c40849082dfb628
     <<: *hardening
     command: [serve]
     environment: *lakekeeper-env
